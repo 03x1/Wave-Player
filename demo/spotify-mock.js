@@ -142,9 +142,12 @@
         },
     } });
 
-    // Starting view for this frame, and skip the update screen.
+    // Starting view for this frame.
     localStorage.setItem('wp7-mode', cfg.mode === 'expanded' ? 'expanded' : 'compact');
-    localStorage.setItem('wp7-seen-ver', 'v3');
+
+    // Keep the release dialog out of the public demo across version bumps.
+    new MutationObserver(() => document.getElementById('wpnOverlay')?.close())
+        .observe(document.body, { childList: true });
 
     // The player's window, once open.
     const playerWin = () => cfg.full ? document.querySelector('iframe')?.contentWindow : page.document.getElementById(cfg.pip).contentWindow;

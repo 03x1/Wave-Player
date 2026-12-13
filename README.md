@@ -4,7 +4,7 @@ Please ⭐ the project so more people find Wave Player!
 
 Check out the **[live demo](https://03x1.github.io/Wave-Player/)**
 
-![Preview](thumbnail.png)
+![Wave Player showing expanded artwork, the compact player, and synced lyrics](assets/waveplayer-readme-banner.png)
 
 # An Apple Music–style Miniplayer for Spotify
 
@@ -49,8 +49,6 @@ The player only updates when something changes. The swirling background is drawn
 ## Replaces the Spotify Miniplayer
 
 Click Spotify's miniplayer button and Wave Player opens instead (its full screen button opens Wave Player full screen). Close it with the ✕ (or –) button. There's also a topbar button and `Ctrl+Shift+M` if you'd rather not use Spotify's.
-
-![Miniplayer button](miniplayer.png)
 
 ## Install
 

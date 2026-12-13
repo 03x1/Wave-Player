@@ -6,7 +6,7 @@
     window.__wavePlayerLoaded = true;
 
     // Spicetify loads extensions before its APIs are ready.
-    while (!Spicetify?.Player?.data || !Spicetify?.Platform || !Spicetify?.CosmosAsync) {
+    while (!window.Spicetify?.Player?.data || !Spicetify.Platform || !Spicetify.CosmosAsync) {
         await new Promise(r => setTimeout(r, 100));
     }
 
@@ -19,23 +19,57 @@
         panel:    { w: 440, h: 620 },
     };
     const SZ_DEFAULT = JSON.parse(JSON.stringify(SZ));
-    const SZ_MIN = { compact: { w: 380, h: 180 }, expanded: { w: 320, h: 320 }, panel: { w: 360, h: 460 } };
+    const SZ_MIN = { compact: { w: 320, h: 140 }, expanded: { w: 320, h: 180 }, panel: { w: 320, h: 220 } };
     // Sizes the user resized a view to are remembered.
     try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem('wp7-size') || '{}'))) if (SZ[k] && v?.w && v?.h) SZ[k] = v; } catch {}
 
     // To release: bump VERSION and add an entry at the top of CHANGELOG.
-    // summary = short list on the update screen; notes = full changelog.
-    const VERSION = 'v3.1';
+    // Only the latest release needs a summary. Keep notes for the full changelog.
+    const VERSION = 'v3.3';
 
     const CHANGELOG = [
         {
+            v: 'v3.3',
+            date: 'December 2026',
+            headline: 'Lighter. Smoother. More refined.',
+            summary: [
+                { i: 'design', t: 'Leaner artwork loading', d: 'Full-resolution artwork loads only in expanded view.' },
+                { i: 'swirl', t: 'Better cleanup', d: 'Wave releases more resources when you close the player.' },
+                { i: 'list', t: 'Smoother Playing Next', d: 'Fewer repeat queue requests. The panel resizes on open.' },
+                { i: 'full', t: 'More reliable window sizing', d: 'Quick queue toggles keep your saved window sizes.' },
+            ],
+            notes: [
+                { k: 'Artwork', v: 'Compact and Playing Next skip the expanded cover. Expanded view shows the standard cover while the full-resolution artwork loads.' },
+                { k: 'Cleanup', v: 'Closing Wave releases its player window even if artwork or palette work is still pending.' },
+                { k: 'Playing Next', v: [
+                    'Queue refreshes are grouped while Wave is already reading the queue.',
+                    'The panel resizes as soon as it opens. Switching views quickly preserves the sizes you saved.',
+                ] },
+            ],
+        },
+        {
+            v: 'v3.2',
+            date: 'December 2026',
+            notes: [
+                { k: 'Fullscreen clock', v: 'The clock starts above the album cover, uses your system’s time format, and keeps time when playback is paused or the controls fade. Wave remembers whether it’s visible and which position you picked, even after restarting Spotify.' },
+                { k: 'Fullscreen on shorter displays', v: 'Artwork and controls adjust to leave room for the clock. When the clock is in the top-right corner, lyrics leave space beneath it.' },
+                { k: 'Smaller windows', v: [
+                    'Compact view now goes down to 320 × 140, expanded view to 320 × 180, and the lyrics or queue panel to 320 × 220.',
+                    'Playback controls stay centered in compact view, and lyrics use tighter spacing in short panels.',
+                ] },
+                { k: 'Moving and resizing', v: [
+                    'Drag the floating player across monitors by its background. Wave now remembers even a single resize adjustment after startup.',
+                    'Double-clicking the available background reset area restores just the current view’s default size.',
+                ] },
+                { k: 'Launcher and settings', v: [
+                    'The top-bar button now uses a picture-in-picture icon that matches Spotify’s miniplayer button.',
+                    'The auto-hide settings now spell out which controls they affect in compact, expanded, and lyrics views.',
+                ] },
+            ],
+        },
+        {
             v: 'v3.1',
             date: 'October 2026',
-            summary: [
-                { i: 'moon',  c: ['#5c6cff', '#a35cff'], t: 'Custom sleep timer', d: 'Type in exactly how long to play, in hours and minutes.' },
-                { i: 'list',  c: ['#1fa483', '#7ed957'], t: 'No more duplicates', d: 'Adding a song to a playlist it’s already in tells you instead of adding it twice.' },
-                { i: 'heart', c: ['#ff3b5c', '#ff8a3d'], t: 'Like from the menu', d: 'Saving to and removing from Liked Songs works again, with a notification.' },
-            ],
             notes: [
                 { k: 'Sleep timer', v: 'Set any time in hours and minutes, alongside the presets. It keeps running if you close the player.' },
                 { k: 'Playlists', v: 'Adding a song to a playlist that already has it shows “Already in …” instead of adding it again.' },
@@ -45,14 +79,6 @@
         {
             v: 'v3',
             date: 'October 2026',
-            summary: [
-                { i: 'design', c: ['#ff3b5c', '#ff8a3d'], t: 'All-new design', d: 'Modelled on Apple Music’s mini player, with a compact and an expanded view.' },
-                { i: 'swirl',  c: ['#1fb5c9', '#3d7bff'], t: 'Living background', d: 'Your cover’s colours swirl behind the player.' },
-                { i: 'canvas', c: ['#7b5cff', '#d14cff'], t: 'Animated covers', d: 'Songs with a Canvas play it in the expanded view, like on your phone.' },
-                { i: 'full',   c: ['#ff5ea8', '#8a5cff'], t: 'Full screen', d: 'Spotify’s full screen button opens a big view with the cover and lyrics.' },
-                { i: 'list',   c: ['#1fa483', '#7ed957'], t: 'Up Next and a new menu', d: 'Jump to any song in the queue. Like, add to playlist, sleep timer and more.' },
-                { i: 'bolt',   c: ['#ffb020', '#ff5e3a'], t: 'Faster and smoother', d: 'Much lighter on your PC, and the volume slider no longer stutters.' },
-            ],
             notes: [
                 { k: 'Design', v: [
                     'A complete redesign, modelled on Apple Music’s mini player.',
@@ -130,6 +156,8 @@
     let centerLyrics = localStorage.getItem('wp7-center') !== 'false';
     let fontSize     = parseInt(localStorage.getItem('wp7-fs') || '24');
     let canvasOn     = localStorage.getItem('wp7-canvas') !== 'false';
+    let showClock    = localStorage.getItem('wp7-full-clock') !== 'false';
+    let clockPosition = localStorage.getItem('wp7-clock-position') === 'top-right' ? 'top-right' : 'above-cover';
     let lyricsOnly   = localStorage.getItem('wp7-lyrics-only') === 'true';
     // Background speed multiplier (0 = still).
     let swirlSpeed   = Math.min(3, Math.max(0, parseFloat(localStorage.getItem('wp7-swirl') ?? '1') || 0));
@@ -155,10 +183,10 @@
     /* Runtime state */
 
     let pipWindow       = null;
-    let currentLyrics   = null;
-    let currentTrackUri = null;
+    let openingPip = false;
     // Custom sleep timer (Spotify's own only takes presets). Lives here so it outlasts the player window.
     let sleepAt = 0, sleepTimeout = null;
+    function finishCustomSleep() { sleepAt = 0; Spicetify.Player.pause(); }
 
     /* Album art colours */
 
@@ -242,7 +270,7 @@
                     const ctx = cv.getContext('2d', { willReadFrequently: true });
                     ctx.drawImage(img, 0, 0, 64, 64);
                     const p = buildPalette(ctx.getImageData(0, 0, 64, 64).data, 64, 64);
-                    if (colorCache.size > 60) colorCache.clear();
+                    if (colorCache.size >= 60) colorCache.delete(colorCache.keys().next().value);
                     colorCache.set(url, p);
                     res(p);
                 } catch { res(null); }
@@ -275,12 +303,24 @@
     const retryOnCosmos = s => s === 401 || s === 403 || s === 407 ||
                                s === 408 || s === 429 || s >= 500;
 
-    async function viaFetch(url) {
+    // Spotify SDK reads have no abort parameter. Release their waiting view when it closes.
+    async function untilAborted(pending, signal) {
+        let cancel;
+        const stopped = new Promise((_, reject) => {
+            cancel = () => reject(signal.reason);
+            if (signal.aborted) cancel();
+            else signal.addEventListener('abort', cancel, { once: true });
+        });
+        try { return await Promise.race([pending, stopped]); }
+        finally { signal.removeEventListener('abort', cancel); }
+    }
+
+    async function viaFetch(url, signal) {
         const spotify = /(^|\.)spotify\.com$/.test(new URL(url).hostname);
         const headers = spotify ? spotifyAuth() : null;
         if (spotify && !headers) throw new Error('no access token');
 
-        const res = await fetch(url, headers ? { headers } : undefined);
+        const res = await fetch(url, { headers: headers || undefined, signal });
         if (!res.ok) {
             const e = new Error('HTTP ' + res.status);
             e.answered = !retryOnCosmos(res.status);
@@ -289,13 +329,14 @@
         return res.json();
     }
 
-    const cos = async url => {
-        if (url.startsWith('wg://')) return Spicetify.CosmosAsync.get(url);
+    const cos = async (url, signal) => {
+        signal?.throwIfAborted();
+        if (url.startsWith('wg://')) return untilAborted(Spicetify.CosmosAsync.get(url), signal);
         try {
-            return await viaFetch(url);
+            return await viaFetch(url, signal);
         } catch (e) {
-            if (e?.answered) throw e;
-            return Spicetify.CosmosAsync.get(url);
+            if (signal?.aborted || e?.answered) throw e;
+            return untilAborted(Spicetify.CosmosAsync.get(url), signal);
         }
     };
 
@@ -389,7 +430,7 @@
     /* Providers */
 
     // Spotify's own lyrics (two endpoints), then Platform.Lyrics.
-    async function fromSpotify(track) {
+    async function fromSpotify(track, signal) {
         const id = track.uri.split(':').pop();
         const norm = lines => lines
             .map(l => mkLine(parseInt(l.startTimeMs || l.time || 0), (l.words || l.text || '').trim()))
@@ -400,7 +441,7 @@
             `wg://lyrics/v1/track/${id}?format=json&market=from_token`,
         ]) {
             try {
-                const r = await cos(url);
+                const r = await cos(url, signal);
                 const lines = r?.lyrics?.lines || r?.lines;
                 if (lines?.length) return {
                     synced: r?.lyrics?.syncType !== 'UNSYNCED',
@@ -409,14 +450,15 @@
             } catch {}
         }
         try {
-            const r = await Spicetify.Platform?.Lyrics?.getLyrics(track.uri);
+            signal.throwIfAborted();
+            const r = await untilAborted(Spicetify.Platform?.Lyrics?.getLyrics(track.uri), signal);
             if (r?.lines?.length) return { synced: true, lines: norm(r.lines) };
         } catch {}
         return null;
     }
 
     // LRCLIB: exact match first, search as a fallback.
-    async function fromLrclib(track) {
+    async function fromLrclib(track, signal) {
         const base = { artist_name: artistOf(track), track_name: titleOf(track) };
         if (!base.track_name) return null;
 
@@ -424,11 +466,11 @@
         try {
             hit = await cos('https://lrclib.net/api/get?' + new URLSearchParams({
                 ...base, album_name: albumOf(track), duration: String(secs(track)),
-            }));
+            }), signal);
         } catch {}
         if (!hit?.syncedLyrics && !hit?.plainLyrics) {
             try {
-                const list = await cos('https://lrclib.net/api/search?' + new URLSearchParams(base));
+                const list = await cos('https://lrclib.net/api/search?' + new URLSearchParams(base), signal);
                 if (Array.isArray(list)) hit = list.find(x => x.syncedLyrics) || list[0];
             } catch {}
         }
@@ -445,13 +487,13 @@
     }
 
     // NetEase: has word timings. Pick the result closest in length.
-    async function fromNetease(track) {
+    async function fromNetease(track, signal) {
         const q = `${titleOf(track)} ${artistOf(track)}`.trim();
         if (!q) return null;
 
         let songs;
         try {
-            const s = await cos(`https://music.163.com/api/search/get?type=1&limit=5&s=${encodeURIComponent(q)}`);
+            const s = await cos(`https://music.163.com/api/search/get?type=1&limit=5&s=${encodeURIComponent(q)}`, signal);
             songs = s?.result?.songs;
         } catch { return null; }
         if (!songs?.length) return null;
@@ -463,7 +505,7 @@
 
         let l;
         try {
-            l = await cos(`https://music.163.com/api/song/lyric/v1?id=${best.id}&cp=false&tv=0&lv=0&rv=0&kv=0&yv=0&ytv=0&yrv=0`);
+            l = await cos(`https://music.163.com/api/song/lyric/v1?id=${best.id}&cp=false&tv=0&lv=0&rv=0&kv=0&yv=0&ytv=0&yrv=0`, signal);
         } catch { return null; }
 
         if (l?.yrc?.lyric) {
@@ -478,7 +520,7 @@
     }
 
     // Musixmatch: only with a user token from Settings.
-    async function fromMusixmatch(track) {
+    async function fromMusixmatch(track, signal) {
         if (!mxmToken || !titleOf(track)) return null;
         const qs = new URLSearchParams({
             format: 'json', app_id: 'web-desktop-app-v1.0', usertoken: mxmToken,
@@ -489,7 +531,7 @@
 
         let calls;
         try {
-            const r = await cos(`https://apic-desktop.musixmatch.com/ws/1.1/macro.subtitles.get?${qs}`);
+            const r = await cos(`https://apic-desktop.musixmatch.com/ws/1.1/macro.subtitles.get?${qs}`, signal);
             calls = r?.message?.body?.macro_calls;
         } catch { return null; }
         if (!calls) return null;
@@ -533,7 +575,7 @@
     const MISS_TTL = 60e3;
 
     // First synced result wins; unsynced text is kept as a fallback.
-    async function fetchLyrics(track) {
+    async function fetchLyrics(track, signal) {
         const hit = lyricCache.get(track.uri);
         if (hit && (hit.result || Date.now() - hit.at < MISS_TTL)) return hit.result;
 
@@ -541,7 +583,8 @@
         for (const name of provOrder) {
             if (provOff.has(name)) continue;
             let r = null;
-            try { r = await SOURCES[name](track); } catch {}
+            try { r = await SOURCES[name](track, signal); } catch {}
+            if (signal.aborted) return null;
             if (!r?.lines?.length) continue;
 
             fillGaps(r.lines);
@@ -554,7 +597,7 @@
     }
 
     function remember(uri, result) {
-        if (lyricCache.size > 40) lyricCache.clear();
+        if (lyricCache.size >= 40) lyricCache.delete(lyricCache.keys().next().value);
         lyricCache.set(uri, { result, at: Date.now() });
     }
 
@@ -572,6 +615,7 @@
 
     const svg  = (body, cls = '') => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''}>${body}</svg>`;
     const I_MIN    = svg('<path d="M5.5 12h13"/>', 'st');
+    const I_WAVE_MARK = '<svg width="16" height="16" viewBox="25 90 435 323" aria-hidden="true"><path fill="currentColor" d="M394.88 104.07 C379.60 119.35 371.01 146.10 365.14 166.53 C357.60 192.79 352.11 219.70 345.43 246.22 C341.60 261.42 332.19 306.93 314.34 309.21 C299.19 311.14 293.27 287.44 290.45 276.24 C285.83 257.84 283.40 238.01 276.84 220.28 C269.42 200.23 254.99 183.66 232.02 183.68 C213.35 183.70 199.01 195.17 190.44 211.03 C181.58 227.41 178.25 246.25 173.55 264.11 C169.69 278.78 161.77 312.35 143.01 312.53 C118.99 312.77 114.42 256.95 110.84 239.12 C105.91 214.54 95.96 192.82 66.62 195.24 C43.32 197.15 26.07 216.47 25.74 239.67 C25.41 263.42 40.47 302.41 48.17 325.60 C54.84 345.72 63.33 368.42 76.09 385.48 C87.79 401.12 103.50 410.87 123.33 411.40 C146.15 412.01 164.62 399.19 177.43 381.19 C187.84 366.56 193.87 348.93 200.16 332.27 C204.66 320.36 212.74 293.47 228.13 293.63 C244.64 293.80 250.52 328.27 254.04 341.11 C258.48 357.25 263.48 372.87 273.31 386.63 C284.41 402.16 301.83 411.45 321.01 411.41 C336.62 411.38 351.51 404.94 362.73 394.20 C380.46 377.23 390.14 351.40 397.65 328.59 C406.74 300.96 414.78 272.97 423.34 245.17 C433.79 211.26 450.99 170.91 457.55 137.01 C461.79 115.13 451.29 91.94 426.85 90.53 C414.61 89.83 403.37 95.58 394.88 104.07 Z"/></svg>';
     const I_EXP    = svg('<path d="M14 4.5h5.5V10M19.5 4.5 13.5 10.5M10 19.5H4.5V14M4.5 19.5l6-6"/>', 'st');
     const I_COLL   = svg('<path d="M19.5 4.5 14 10m0 0V5.5M14 10h4.5M4.5 19.5 10 14m0 0v4.5M10 14H5.5"/>', 'st');
     const I_X      = svg('<path d="m6.5 6.5 11 11m0-11-11 11"/>', 'st');
@@ -591,7 +635,6 @@
     const volIcon = v => I_VOL3(v === 0 ? 0 : v < 34 ? 1 : v < 67 ? 2 : 3);
 
     const I_CLOSE   = '<svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
-    const I_PLAYER  = '<svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
     const I_SHUFFLE = '<svg viewBox="0 0 16 16"><path d="M13.151.922a.75.75 0 1 0-1.06 1.06L13.109 3H11.16a3.75 3.75 0 0 0-2.873 1.34l-6.173 7.356A2.25 2.25 0 0 1 .39 12.5H0V14h.391a3.75 3.75 0 0 0 2.873-1.34l6.173-7.356a2.25 2.25 0 0 1 1.724-.804h1.947l-1.017 1.018a.75.75 0 0 0 1.06 1.06l2.306-2.306a.75.75 0 0 0 0-1.06L13.15.922zM.391 3.5H0V2h.391c1.109 0 2.16.49 2.873 1.34L4.89 5.277l-.979 1.167-1.796-2.14A2.25 2.25 0 0 0 .39 3.5z"/><path d="m7.5 10.723.98-1.167 1.796 2.14a2.25 2.25 0 0 0 1.724.804h1.947l-1.017-1.018a.75.75 0 1 1 1.06-1.06l2.306 2.306a.75.75 0 0 1 0 1.06l-2.306 2.306a.75.75 0 1 1-1.06-1.06L14.109 14H12.16a3.75 3.75 0 0 1-2.873-1.34l-1.787-2.14z"/></svg>';
     const I_REPEAT  = '<svg viewBox="0 0 16 16"><path d="M0 4.75A3.75 3.75 0 0 1 3.75 1h8.5A3.75 3.75 0 0 1 16 4.75v5a3.75 3.75 0 0 1-3.75 3.75H9.81l1.018 1.018a.75.75 0 1 1-1.06 1.06L7.617 13.426a.75.75 0 0 1 0-1.06l2.15-2.152a.75.75 0 1 1 1.062 1.06l-.966.967h1.887A2.25 2.25 0 0 0 14.5 9.75v-5A2.25 2.25 0 0 0 12.25 2.5h-8.5A2.25 2.25 0 0 0 1.5 4.75v5A2.25 2.25 0 0 0 3.75 11.5H5v1.5H3.75A3.75 3.75 0 0 1 0 9.75v-5z"/></svg>';
     const I_NO_LYR  = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>';
@@ -648,11 +691,12 @@
         background-image:${GRAIN};background-size:160px 160px;}
 
     /* Expanded: full-window artwork, blurred and darkened at the bottom. */
-    #xbg{position:fixed;inset:0;z-index:1;display:none;overflow:hidden;}
+    #xbg{position:fixed;inset:0;z-index:1;display:none;overflow:hidden;
+        background-image:var(--x-cover);background-size:cover;background-position:center;}
     body.v-expanded #xbg{display:block;}
     body.v-expanded #bg{display:none;}
     #xArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
-    #xBlur{position:absolute;inset:-40px;background-size:cover;background-position:center;
+    #xBlur{position:absolute;inset:-40px;background-image:var(--x-cover);background-size:cover;background-position:center;
         filter:blur(26px) saturate(1.25) brightness(.78);
         -webkit-mask-image:linear-gradient(to bottom,transparent 48%,#000 76%);
         mask-image:linear-gradient(to bottom,transparent 48%,#000 76%);}
@@ -668,6 +712,17 @@
 
     #main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
         padding:0 var(--pad) 12px;}
+
+    body.v-compact #main{justify-content:safe center;padding-block:0;}
+    body.v-compact #top{position:relative;padding-top:0;}
+    body.v-compact #ctrls{display:grid;grid-template-columns:1fr auto 1fr;margin-inline:0;}
+    body.v-compact .grp.r{justify-self:end;}
+    /* Leave the background to the native window manager so drags can cross displays. */
+    body:not(.v-full):not(.ov) #main{-webkit-app-region:drag;app-region:drag;}
+    /* Native drag regions consume double-clicks. Keep the empty space below
+       compact controls available for reset, even when the controls fade. */
+    body.v-compact #main::before,body.v-compact #main::after{content:"";flex:1 1 0;}
+    body.v-compact #main::after{-webkit-app-region:no-drag;app-region:no-drag;}
 
     /* Window controls */
     #wc{position:absolute;top:5px;right:10px;z-index:6;display:flex;gap:22px;}
@@ -685,7 +740,7 @@
     .ttl{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:20px;}
     .sub{font-size:15px;font-weight:400;letter-spacing:-.01em;line-height:20px;
         color:rgba(255,255,255,.62);margin-top:4px;}
-    #mini{display:none;position:absolute;left:-17px;top:50%;margin-top:-12px;}
+    #mini{display:none;position:absolute;left:0;top:50%;margin-top:-12px;}
 
     /* Scrolling titles */
     .mq{overflow:hidden;white-space:nowrap;}
@@ -747,7 +802,8 @@
     @media (prefers-reduced-motion:reduce){#top,#xBlur,#artBox,#meta{transition:none}}
 
     /* Full screen: artwork and controls on the left, lyrics (or Up Next) on the right. */
-    body.v-full{--col:min(60vh,40vw);}
+    body.v-full{--col:min(60vh,40vw);--clock-size:clamp(24px,calc(6vh - 18px),40px);
+        --clock-gap:clamp(6px,calc(5vh - 28px),20px);}
     body.v-full #main{display:grid;grid-template-columns:var(--col);grid-template-rows:1fr auto auto 1fr;
         justify-content:center;column-gap:8vw;padding:0 6vw;}
     body.v-full.p #main{grid-template-columns:var(--col) minmax(0,1000px);}
@@ -767,7 +823,7 @@
     body.v-full .wb svg{width:18px;height:18px;}
     /* Shuffle, previous, play, next, repeat. */
     body.v-full #ctrls{justify-content:center;margin:12px 0 0;}
-    body.v-full .grp.c{gap:20px;}
+    body.v-full .grp.c{max-width:100%;gap:clamp(4px,1.3vw,20px);}
     body.v-full .grp.c .qb{width:36px;height:30px;background:none;color:rgba(255,255,255,.62);}
     body.v-full .grp.c .qb svg{width:16px;height:16px;}
     body.v-full .grp.c .qb:hover{color:#fff;}
@@ -777,6 +833,23 @@
     body.v-full #volPop{position:static;display:flex;width:auto;margin:12px 4px 0;padding:0;border-radius:0;
         background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
     body.v-full #vPct{display:none;}
+    #fullClock{grid-area:1/1;place-self:end center;margin:20px 0 var(--clock-gap);
+        font-size:var(--clock-size);line-height:1;font-weight:500;
+        font-variant-numeric:tabular-nums;white-space:pre;color:rgba(255,255,255,.94);
+        text-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none;}
+    #fullClock span{display:inline-block;min-inline-size:2ch;}
+    #fullClock small{font-size:.52em;}
+    body.v-full.lo #fullClock:not(.corner){position:absolute;top:18px;justify-self:center;z-index:1;margin:0;}
+    #fullClock.corner{position:absolute;grid-area:auto;top:clamp(24px,4vh,48px);right:clamp(24px,3vw,60px);
+        margin:0;z-index:1;}
+    #main:has(> #fullClock.corner:not([hidden])) #lyrWrap{margin-top:calc(clamp(24px,4vh,48px) + var(--clock-size));}
+    @media (max-height:800px){
+        /* Leave room for the titles, transport and volume before capping the square cover. */
+        body.v-full #main{--col:min(60vh,40vw,calc(100vh - 230px - var(--clock-room,0px)));}
+        body.v-full #main:has(> #fullClock:not(.corner,[hidden])){--clock-room:calc(20px + var(--clock-size) + var(--clock-gap));}
+        body.v-full #bottom{zoom:1.15;}
+        body.v-full #meta{margin-top:16px;}
+    }
     /* Lyrics and Settings, bottom right. */
     #fc{position:absolute;right:22px;bottom:18px;z-index:6;display:flex;gap:12px;}
     body.v-full #wc,#fc{zoom:1.4;}
@@ -786,7 +859,7 @@
     body.v-full #pvSettings{zoom:1.3;padding-top:12vh;}
     body:not(.v-full) .fullOnly{display:none !important;}
     /* Lyrics only: no cover or controls, lyrics across the middle. */
-    body.v-full.lo #top,body.v-full.lo #bottom,body.v-full.lo #bLyr{display:none;}
+    body.v-full.lo #top,body.v-full.lo #bottom,body.v-full.lo #bLyr,body.v-full.lo #bList{display:none;}
     body.v-full.lo #main{grid-template-columns:minmax(0,1400px);}
     body.v-full.lo #panel{grid-area:1/1/5/2;}
     body.v-full.lo #pvSettings{width:100%;max-width:760px;margin:0 auto;}
@@ -797,9 +870,9 @@
     body.v-full.idle,body.v-full.idle *{cursor:none;}
 
     /* Panels: lyrics, Up Next, Settings */
-    #panel{display:none;flex:1;min-height:0;margin:14px calc(var(--pad) * -1) 0;position:relative;}
+    #panel{display:none;flex:1;min-width:0;min-height:0;margin:14px calc(var(--pad) * -1) 0;position:relative;}
     body.v-panel #panel{display:flex;}
-    .pv{display:none;flex:1;min-height:0;flex-direction:column;}
+    .pv{display:none;flex:1;min-width:0;min-height:0;flex-direction:column;}
     .pv.show{display:flex;}
 
     /* Lyrics */
@@ -839,9 +912,17 @@
     }
 
     /* Up Next */
-    .qhead{display:flex;align-items:center;justify-content:space-between;padding:4px var(--pad) 8px;}
+    .qhead{padding:4px var(--pad) 8px;}
     .qtitle{font-size:15px;font-weight:700;letter-spacing:-.01em;}
-    .qbtns{display:flex;gap:8px;}
+    body:not(.v-full):not(.queue) .grp.c .qb{display:none;}
+    body.v-panel.queue #ctrls{display:grid;grid-template-columns:1fr auto 1fr;width:min(100%,540px);margin-inline:auto;}
+    body.v-panel.queue .grp{gap:clamp(2px,calc(4vw - 12px),8px);}
+    body.v-panel.queue .grp.r{justify-self:end;}
+    body.v-panel.queue .cb{width:clamp(26px,8vw,40px);}
+    body.v-panel.queue .tb{width:clamp(30px,9vw,44px);}
+    body.v-panel.queue .qb{width:clamp(24px,7vw,34px);}
+    body.v-full.queue #pvQueue{padding-bottom:78px;}
+    body.v-full.queue:has(#fullClock.corner:not([hidden])) #pvQueue{padding-top:calc(4vh + var(--clock-size));}
     .qb{position:relative;width:34px;height:26px;border-radius:7px;display:grid;place-items:center;
         color:rgba(255,255,255,.74);background:rgba(255,255,255,.1);transition:background .12s,color .12s;}
     .qb svg{width:14px;height:14px;}
@@ -874,6 +955,10 @@
     .sr{display:flex;align-items:center;justify-content:space-between;padding:11px 0;gap:10px;}
     .sr + .sr{border-top:1px solid rgba(255,255,255,.07);}
     .slbl{font-size:13.5px;font-weight:500;color:rgba(255,255,255,.9);}
+    #clockPosition{font:inherit;font-size:13px;color:inherit;color-scheme:dark;
+        border:0;border-radius:7px;background:rgba(255,255,255,.12);padding:5px 8px;}
+    #clockPosition option{background:#29292d;}
+    .sr:has(#clockPosition:disabled){opacity:.45;}
     .stitle{font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
         color:rgba(255,255,255,.45);padding:16px 4px 6px;}
     .shint{font-size:11.5px;color:rgba(255,255,255,.45);padding:8px 4px 0;line-height:1.45;}
@@ -929,6 +1014,53 @@
         transition:opacity .2s,transform .2s;}
     #toast.show{opacity:1;transform:translate(-50%,0);}
 
+    @media (max-width:419px){
+        body:not(.v-full){--pad:10px;}
+        body:not(.v-full) #ctrls{margin-inline:0;}
+        body:not(.v-full) .grp{gap:2px;}
+        body:not(.v-full) .cb{width:clamp(24px,10vw,40px);}
+        body:not(.v-full) .tb{width:clamp(28px,12vw,44px);}
+        body:not(.v-full) #wc{gap:4px;}
+    }
+    @media (max-width:960px){
+        body.v-full #fc{zoom:1;bottom:8px;right:12px;}
+    }
+    @media (max-width:680px){
+        body.v-full #main{--col:min(88vw,520px);padding-bottom:52px;}
+        body.v-full #artBox{max-width:max(48px,calc(100vh - 310px - var(--clock-room,0px)));margin:auto;}
+        body.v-full #wc{zoom:1;}
+        body.v-full.p:not(.lo) #main{grid-template-columns:minmax(0,1fr);grid-template-rows:48px auto minmax(0,1fr) auto;padding-inline:14px;}
+        body.v-full.p:not(.lo) #top{display:flex;gap:12px;}
+        body.v-full.p:not(.lo) #artBox{width:clamp(44px,10vh,72px);margin:0;}
+        body.v-full.p:not(.lo) #meta{margin:0;padding-right:44px;}
+        body.v-full.p:not(.lo) .ttl{font-size:18px;line-height:22px;}
+        body.v-full.p:not(.lo) .sub{font-size:15px;line-height:20px;}
+        body.v-full.p:not(.lo) #panel{grid-area:3/1;height:auto;margin-top:8px;}
+        body.v-full.p:not(.lo) #bottom{grid-area:4/1;zoom:1;}
+        body.v-full.p:not(.lo) #fullClock{align-self:center;margin:0;}
+        body.v-full.p #fullClock.corner{top:12px;right:14px;}
+        body.v-full.queue #pvQueue,body.v-full.queue:has(#fullClock.corner:not([hidden])) #pvQueue{padding:0;}
+        body.v-full.p:not(.lo) #pvSettings{zoom:1;padding-top:0;}
+        body.v-full.p:not(.lo) #lyrScroll{padding:30px 20px 40%;}
+        body.v-full.p:not(.lo) #lyrWrap{margin-top:0;}
+        body.v-full.p:not(.lo) .lyric{font-size:var(--lsz,24px);}
+    }
+    @media (max-height:191px){
+        body:not(.v-full) #main{padding-bottom:4px;}
+        body.v-compact #top{gap:10px;}
+        body.v-compact #meta{margin-right:100px;}
+        body.v-compact #artBox{width:42px;height:42px;}
+        body:not(.v-full) #prog,body:not(.v-full) #ctrls{margin-top:3px;}
+    }
+    @media (max-height:360px){
+        body.v-panel #top{padding-top:27px;gap:10px;}
+        body.v-panel #artBox{width:40px;height:40px;}
+        body.v-panel #panel,body.v-panel #prog,body.v-panel #ctrls{margin-top:3px;}
+        body.v-panel #main{padding-bottom:5px;}
+        body.v-panel #lyrWrap{mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);}
+        body.v-panel .lyric{font-size:min(var(--lsz,24px),20px);padding-block:4px;}
+    }
+
     .status{display:flex;flex-direction:column;align-items:center;justify-content:center;
         padding:34px 0;gap:10px;opacity:.5;}
     .status svg{width:28px;height:28px;}
@@ -973,19 +1105,18 @@
       </div>
     </div>
     <div class="pv" id="pvQueue">
-      <div class="qhead"><span class="qtitle">Playing Next</span>
-        <div class="qbtns">
-          <button class="qb" id="qShuf" title="Shuffle" aria-label="Shuffle">${I_SHUFFLE}<span class="bdg">✦</span></button>
-          <button class="qb" id="qRep" title="Repeat" aria-label="Repeat">${I_REPEAT}<span class="bdg">1</span></button>
-        </div></div>
+      <div class="qhead qtitle">Playing Next</div>
       <div id="qList"></div>
     </div>
     <div class="pv" id="pvSettings">
       <div class="shd"><span class="qtitle">Settings</span><button class="sdone" id="sDone">Done</button></div>
       <div id="sBody">
-        <div class="stitle fullOnly" style="padding-top:2px">Full screen</div>
-        <div class="scard fullOnly">
-          <div class="sr"><span class="slbl">Lyrics only</span><div class="tog ${lyricsOnly?'on':''}" id="togLo"></div></div>
+        <div class="stitle" style="padding-top:2px">Full screen</div>
+        <div class="scard">
+          <div class="sr"><span class="slbl" id="clockLabel">Show clock in fullscreen</span><button class="tog ${showClock?'on':''}" id="togClock" role="switch" aria-checked="${showClock}" aria-labelledby="clockLabel"></button></div>
+          <div class="sr"><label class="slbl" for="clockPosition">Clock position</label>
+            <select id="clockPosition" ${showClock?'':'disabled'}><option value="above-cover">Above album cover</option><option value="top-right">Top-right corner</option></select></div>
+          <div class="sr fullOnly"><span class="slbl">Lyrics only</span><div class="tog ${lyricsOnly?'on':''}" id="togLo"></div></div>
         </div>
         <div class="shint fullOnly">Hides the cover and controls. Space plays and pauses, the arrow keys skip 5 seconds.</div>
         <div class="stitle" style="padding-top:2px">Background</div>
@@ -1009,9 +1140,9 @@
         </div>
         <div class="stitle pipOnly">Auto-hide controls</div>
         <div class="scard pipOnly">
-          <div class="sr"><span class="slbl">Compact</span><div class="tog ${autoHide.compact?'on':''}" data-ah="compact"></div></div>
-          <div class="sr"><span class="slbl">Expanded</span><div class="tog ${autoHide.expanded?'on':''}" data-ah="expanded"></div></div>
-          <div class="sr"><span class="slbl">Lyrics</span><div class="tog ${autoHide.lyrics?'on':''}" data-ah="lyrics"></div></div>
+          <div class="sr"><span class="slbl">Hide controls in compact view</span><div class="tog ${autoHide.compact?'on':''}" data-ah="compact"></div></div>
+          <div class="sr"><span class="slbl">Hide controls in expanded view</span><div class="tog ${autoHide.expanded?'on':''}" data-ah="expanded"></div></div>
+          <div class="sr"><span class="slbl">Hide controls in lyrics view</span><div class="tog ${autoHide.lyrics?'on':''}" data-ah="lyrics"></div></div>
         </div>
         <div class="shint pipOnly">Controls fade after a few seconds without the mouse moving, and come back when it does.</div>
 
@@ -1046,9 +1177,11 @@
         <button class="cb" id="bDots" title="More" aria-label="More options">${I_DOTS}</button>
       </div>
       <div class="grp c">
+        <button class="qb" id="qShuf" title="Shuffle" aria-label="Shuffle">${I_SHUFFLE}<span class="bdg">✦</span></button>
         <button class="tb" id="bPrev" title="Previous" aria-label="Previous">${I_REW}</button>
         <button class="tb" id="bPlay" title="Play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIco">${I_PLAY3}</svg></button>
         <button class="tb" id="bNext" title="Next" aria-label="Next">${I_FF}</button>
+        <button class="qb" id="qRep" title="Repeat" aria-label="Repeat">${I_REPEAT}<span class="bdg">1</span></button>
       </div>
       <div class="grp r">
         <button class="cb" id="bLyr" title="Lyrics" aria-label="Lyrics">${I_LYR}</button>
@@ -1079,13 +1212,14 @@
     /* PiP window */
 
     async function openPip() {
+        if (openingPip || fullFrame) return;
         // Clicking the launcher again closes it.
         if (pipWindow && !pipWindow.closed) { pipWindow.close(); pipWindow = null; return; }
         if (!('documentPictureInPicture' in window)) {
             Spicetify.showNotification('WavePlayer: this Spotify version has no picture-in-picture support. Update Spotify.', true);
             return;
         }
-        currentTrackUri = null;
+        openingPip = true;
         // Only one PiP window is allowed; close Spotify's own first.
         const held = window.documentPictureInPicture.window;
         if (held && !held.closed) {
@@ -1098,6 +1232,7 @@
             pipWindow = await window.documentPictureInPicture.requestWindow({
                 width: sz.w, height: sz.h, preferInitialWindowPlacement: true,
             });
+            if (fullFrame) { pipWindow.close(); pipWindow = null; return; }
             // Back where it was last closed, kept on screen.
             try {
                 const p = JSON.parse(localStorage.getItem('wp7-pos') || 'null'), sc = window.screen;
@@ -1107,8 +1242,12 @@
             } catch {}
             setupPip(pipWindow);
         } catch (e) {
+            if (pipWindow && !pipWindow.closed) pipWindow.close();
+            pipWindow = null;
             console.warn('[WavePlayer]', e);
             Spicetify.showNotification(`WavePlayer: couldn't open the player: ${e?.message || e}`, true);
+        } finally {
+            openingPip = false;
         }
     }
 
@@ -1116,6 +1255,7 @@
     // DOM change (~95ms) because its version check fails on Spotify 1.3. Tagging elements
     // it has already checked keeps that cheap while the player is open.
     const scrollFixRuns = () => {
+        if (!/^2\.45\./.test(Spicetify.Config?.version || '')) return false;
         const v = String(Spicetify.Platform?.version || '').split('.').map(Number);
         return !(v[1] >= 2 && v[2] >= 57);
     };
@@ -1138,6 +1278,7 @@
         const el = {};
         for (const node of doc.querySelectorAll('[id]')) el[node.id] = node;
         const body = doc.body;
+        const lifetime = new AbortController();
 
         // Spotify injects its own mini player stylesheets into every PiP window; remove them.
         const dropForeignCss = () => { for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) l.remove(); };
@@ -1150,6 +1291,7 @@
         let panel = null;   // null | lyrics | queue | settings
 
         let playing = false, durMs = 0, shuffle = 0, repeat = 0, curItem = null, limits = null;
+        let cleaned = false, currentTrackUri = null, currentLyrics;
 
         const curPos = () => sp.getProgress?.() ?? 0;
 
@@ -1189,6 +1331,7 @@
 
         let toastTimer = null;
         const toast = msg => {
+            if (cleaned) return;
             el.toast.textContent = msg;
             el.toast.classList.add('show');
             win.clearTimeout(toastTimer);
@@ -1197,24 +1340,46 @@
 
         /* Views */
 
-        // Resize by the difference and re-check for a moment: outerWidth can be stale
-        // on a PiP window, and the first resize sometimes lands a little off.
-        let want = null, sizeTimer = null, sizingUntil = 0, saveTimer = null, burst = 0;
-        const openedAt = win.performance.now();
-        const SIZE_CHECKS = [0, 120, 250, 450, 750, 1200, 2000];
+        let requestedSize = null, resizeQueued = false, resizeTimer = null, saveTimer = null;
+        function saveSizes() {
+            win.clearTimeout(saveTimer);
+            saveTimer = null;
+            localStorage.setItem('wp7-size', JSON.stringify(SZ));
+        }
+
+        function resizeWindow(sz) {
+            const dw = sz.w - win.innerWidth, dh = sz.h - win.innerHeight;
+            if (dw || dh) { try { win.resizeTo(win.outerWidth + dw, win.outerHeight + dh); } catch {} }
+        }
+
         function resize(sz) {
             if (full) return;
-            want = sz;
-            sizingUntil = win.performance.now() + 2500;
-            win.clearTimeout(sizeTimer);
-            let i = 0;
-            const step = () => {
-                const dw = want.w - win.innerWidth, dh = want.h - win.innerHeight;
-                if (dw || dh) { try { win.resizeBy(dw, dh); } catch {} }
-                else keepOnScreen();
-                if (++i < SIZE_CHECKS.length) sizeTimer = win.setTimeout(step, SIZE_CHECKS[i] - SIZE_CHECKS[i - 1]);
-            };
-            step();
+            // A PiP can report the previous viewport while the native resize is still pending.
+            requestedSize = sz;
+            if (resizeQueued) return;
+            resizeQueued = true;
+            queueMicrotask(() => {
+                resizeQueued = false;
+                if (cleaned || !requestedSize) return;
+                const target = requestedSize;
+                win.clearTimeout(resizeTimer);
+                resizeTimer = win.setTimeout(() => {
+                    resizeTimer = win.setTimeout(() => { requestedSize = null; }, 150);
+                    resizeWindow(target);
+                }, 150);
+                resizeWindow(target);
+            });
+        }
+
+        if (!full) {
+            const main = doc.getElementById('main');
+            const isBackground = e => !e.target.closest('button,input,#bar,#panel,.pop,#scrim');
+            main.addEventListener('dblclick', e => {
+                if (e.button !== 0 || !isBackground(e)) return;
+                SZ[view] = { ...SZ_DEFAULT[view] };
+                saveSizes();
+                resize(SZ[view]);
+            });
         }
 
         // Keep the window on screen when it grows.
@@ -1236,6 +1401,7 @@
             body.classList.remove('v-compact', 'v-expanded', 'v-panel');
             body.classList.add(`v-${v}`);
             body.classList.toggle('p', !!panel);
+            body.classList.toggle('queue', panel === 'queue');
             el.pvLyrics.classList.toggle('show', panel === 'lyrics');
             el.pvQueue.classList.toggle('show', panel === 'queue');
             el.pvSettings.classList.toggle('show', panel === 'settings');
@@ -1245,14 +1411,21 @@
             const ex = v === 'expanded';
             el.wExp.title = el.wExp.ariaLabel = ex ? 'Back to mini player' : 'Expand';
             el.wExp.innerHTML = ex ? I_COLL : I_EXP;
-            // Skip on first layout: requestWindow already sized the window.
-            if (v !== view) { if (view) resize(SZ[v]); view = v; }
+            if (v !== view) { view = v; if (!full) resize(SZ[v]); }
+            syncExpandedArt();
             if (panel === 'queue') renderQueue();
+            else {
+                queueRefreshNeeded = false;
+                if (el.qList.firstChild) {
+                    el.qList.replaceChildren();
+                    qItems = { q: [], n: [] };
+                }
+            }
+            syncLyrics();
             if (panel === 'lyrics') { lyr.idx = -1; updateLyrics(lyrPos()); }
             lyricsLoop();
             swirlLoop();
-            if (withCanvas() && canvasFor !== currentTrackUri) loadCanvas(currentTrackUri);
-            canvasPlay();
+            syncCanvas();
             // Re-arm auto-hide for the new view.
             lastWake = -Infinity;
             wake();
@@ -1267,7 +1440,7 @@
         };
         const togglePanel = p => { panel = panel === p ? null : p; layout(); };
 
-        const withCanvas = () => view === 'expanded' || view === 'full';
+        const withCanvas = () => view === 'expanded' || (full && !lyricsOnly);
         const closePlayer = () => { if (full) closeFull(); else try { win.close(); } catch {} };
 
         /* Titles */
@@ -1288,12 +1461,13 @@
         const remeasure = () => {
             marquee(el.ttlW, el.ttl);
             marquee(el.subW, el.sub);
+            if (view !== 'compact' && view !== 'expanded') return;
             // offsetTop/offsetLeft ignore transforms, so idle offsets don't affect this.
             const top = el.top.offsetTop, h = el.top.offsetHeight, H = win.innerHeight, W = win.innerWidth;
             const root = doc.documentElement.style;
             // Compact idle: centre the artwork and titles as one group.
             const art = el.artBox, aw = art.offsetWidth;
-            root.setProperty('--cdy', `${Math.round(H / 2 - (art.offsetTop + art.offsetHeight / 2))}px`);
+            root.setProperty('--cdy', `${Math.round(H / 2 - (top + art.offsetTop + art.offsetHeight / 2))}px`);
             const mw = el.meta.clientWidth;
             const tw = Math.min(mw, Math.max(el.ttl.offsetWidth, el.sub.offsetWidth));
             const gap = el.meta.offsetLeft - (art.offsetLeft + aw);
@@ -1307,6 +1481,15 @@
         /* Background */
 
         let bgFlip = false, paletteReq = 0;
+        let expandedArt = '';
+
+        function syncExpandedArt() {
+            if (view !== 'expanded' || !expandedArt) {
+                el.xArt.removeAttribute('src');
+            } else if (el.xArt.getAttribute('src') !== expandedArt) {
+                el.xArt.src = expandedArt;
+            }
+        }
 
         function setBackground(img) {
             const next = bgFlip ? el.bgA : el.bgB;
@@ -1346,13 +1529,15 @@ vec3 swirl(sampler2D tex, vec2 p) {
 
 void main() {
     vec2 p = gl_FragCoord.xy;
-    gl_FragColor = vec4(mix(swirl(uA, p), swirl(uB, p), uMix), 1.0);
+    vec3 color = swirl(uA, p);
+    if (uMix > 0.0) color = mix(color, swirl(uB, p), uMix);
+    gl_FragColor = vec4(color, 1.0);
 }`;
         const SWIRL_VS = 'attribute vec2 v; void main() { gl_Position = vec4(v, 0.0, 1.0); }';
 
         let gl = null, glU = null, texA = null, texB = null, fadeFrom = 0, swirlRaf = null, swirlLast = 0;
         let swirlT = 0, swirlPrev = 0;   // swirl clock (frame time × speed); at speed 0, only redraw when something changes
-        let swirlDirty = true;
+        let swirlDirty = true, swirlTried = false;
 
         function initSwirl() {
             try {
@@ -1362,12 +1547,14 @@ void main() {
                     const o = gl.createShader(type);
                     gl.shaderSource(o, src);
                     gl.compileShader(o);
-                    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
                     return o;
                 };
                 const prog = gl.createProgram();
-                gl.attachShader(prog, sh(gl.VERTEX_SHADER, SWIRL_VS));
-                gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, SWIRL_FS));
+                for (const [type, source] of [[gl.VERTEX_SHADER, SWIRL_VS], [gl.FRAGMENT_SHADER, SWIRL_FS]]) {
+                    const shader = sh(type, source);
+                    gl.attachShader(prog, shader);
+                    gl.deleteShader(shader);
+                }
                 gl.linkProgram(prog);
                 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
                 gl.useProgram(prog);
@@ -1397,6 +1584,7 @@ void main() {
                 sizeSwirl();
             } catch (e) {
                 console.warn('[WavePlayer] swirl unavailable', e);
+                gl?.getExtension('WEBGL_lose_context')?.loseContext();
                 gl = null;
             }
         }
@@ -1404,10 +1592,10 @@ void main() {
         // Circle positions in canvas pixels (y up).
         function sizeSwirl() {
             if (!gl) return;
-            const k = (win.devicePixelRatio || 1) / (full ? 4 : 2);
+            const k = Math.min((win.devicePixelRatio || 1) / (full ? 4 : 2), 640 / Math.max(1, win.innerWidth, win.innerHeight));
             const W = Math.max(1, Math.round(win.innerWidth * k)), H = Math.max(1, Math.round(win.innerHeight * k));
-            el.bgc.width = W;
-            el.bgc.height = H;
+            if (el.bgc.width !== W) el.bgc.width = W;
+            if (el.bgc.height !== H) el.bgc.height = H;
             gl.viewport(0, 0, W, H);
             swirlDirty = true;
             const L = Math.max(W, H), wide = W > H;
@@ -1421,10 +1609,10 @@ void main() {
 
         // The cover cut to a disc and blurred.
         async function blurredDisc(url) {
-            const img = new win.Image();
+            const img = new Image();
             img.crossOrigin = 'anonymous';
             img.src = url;
-            await img.decode();
+            await untilAborted(img.decode(), lifetime.signal);
             const S = 256, pad = 72, side = Math.min(img.naturalWidth, img.naturalHeight);
             const disc = doc.createElement('canvas');
             disc.width = disc.height = S;
@@ -1488,15 +1676,22 @@ void main() {
         // Only while visible; one frame for reduced motion.
         const still = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
         function swirlLoop() {
-            const want = gl && view !== 'expanded' && !hidden();
+            const visible = !cleaned && view !== 'expanded' && !hidden();
+            if (visible && !swirlTried) {
+                swirlTried = true;
+                initSwirl();
+                if (el.art.dataset.src) setSwirl(el.art.dataset.src);
+            }
+            const want = visible && gl;
             if (want && still) { drawSwirl(fadeFrom ? fadeFrom + 1000 : 0); return; }
-            if (want && swirlRaf === null) {
+            if (want && (swirlSpeed || fadeFrom || swirlDirty) && swirlRaf === null) {
                 const frame = t => {
-                    swirlRaf = win.requestAnimationFrame(frame);
-                    if (t - swirlLast < 15) return;
-                    if (!swirlSpeed && !fadeFrom && !swirlDirty) { swirlPrev = 0; return; }
-                    swirlLast = t;
-                    drawSwirl(t);
+                    if (t - swirlLast >= 15) {
+                        swirlLast = t;
+                        drawSwirl(t);
+                    }
+                    if (swirlSpeed || fadeFrom || swirlDirty) swirlRaf = win.requestAnimationFrame(frame);
+                    else { swirlRaf = null; swirlPrev = 0; }
                 };
                 swirlRaf = win.requestAnimationFrame(frame);
             } else if (!want && swirlRaf !== null) {
@@ -1510,33 +1705,37 @@ void main() {
            WebM from its video manifest is used instead (segments stitched into one file). */
 
         const canvasCache = new Map();   // uri -> Blob, or null for "no Canvas"
-        let canvasReq = 0, canvasUrl = null, canvasFor = null;   // canvasFor: track the video was loaded for
+        const canvasByteLimit = 16 * 1024 * 1024;
+        let canvasBytes = 0, canvasRequest = null, canvasRetry = null, canvasUrl = null, canvasFor = null;
 
-        async function canvasBlob(uri) {
+        async function canvasBlob(uri, signal) {
             if (canvasCache.has(uri)) return canvasCache.get(uri);
             // Only cache real answers; failures (e.g. GraphQL not loaded yet) retry later.
             let blob = null, answered = false;
             try {
                 const G = Spicetify.GraphQL;
                 if (typeof G?.Request !== 'function') return null;
-                const cv = (await G.Request(G.Definitions.canvas, { trackUri: uri }))?.data?.trackUnion?.canvas;
+                const result = await untilAborted(G.Request(G.Definitions.canvas, { trackUri: uri }), signal);
+                const cv = result?.data?.trackUnion?.canvas;
+                if (signal.aborted) return null;
                 answered = !cv?.fileId;
                 if (cv?.fileId && /^VIDEO/.test(cv.type || '')) {
-                    const m = await cos(`https://spclient.wg.spotify.com/manifests/v9/json/sources/${cv.fileId}/options/supports_drm`);
+                    const m = await cos(`https://spclient.wg.spotify.com/manifests/v9/json/sources/${cv.fileId}/options/supports_drm`, signal);
+                    if (signal.aborted) return null;
                     const c = m?.contents?.[0];
                     // Smallest WebM at least as wide as the window.
                     const need = win.innerWidth * (win.devicePixelRatio || 1);
                     const webm = (c?.profiles || []).filter(p => p.mime_type === 'video/webm').sort((x, y) => x.video_width - y.video_width);
                     const prof = webm.find(p => p.video_width >= need) || webm[webm.length - 1];
                     const base = m?.base_urls?.[0];
-                    if (prof && base) {
+                    if (prof && base && c.segment_length > 0) {
                         const fill = (t, o) => t.replace(/{{(\w+)}}/g, (_, k) => o[k]);
                         const urls = [base + fill(m.initialization_template, { profile_id: prof.id, file_type: prof.file_type })];
                         for (let t = c.start_time_millis; t < c.end_time_millis; t += c.segment_length * 1000) {
                             urls.push(base + fill(m.segment_template, { profile_id: prof.id, segment_timestamp: t / 1000, file_type: prof.file_type }));
                         }
                         const parts = await Promise.all(urls.map(async u => {
-                            const r = await fetch(u);
+                            const r = await fetch(u, { signal });
                             if (!r.ok) throw new Error(`HTTP ${r.status}`);
                             return r.arrayBuffer();
                         }));
@@ -1545,27 +1744,38 @@ void main() {
                     answered = true;
                 }
             } catch {}
-            if (answered) {
-                if (canvasCache.size > 20) canvasCache.clear();
+            if (answered && !signal.aborted && (blob?.size || 0) <= canvasByteLimit) {
+                while (canvasCache.size >= 20 || canvasBytes + (blob?.size || 0) > canvasByteLimit) {
+                    const oldest = canvasCache.keys().next().value;
+                    canvasBytes -= canvasCache.get(oldest)?.size || 0;
+                    canvasCache.delete(oldest);
+                }
                 canvasCache.set(uri, blob);
+                canvasBytes += blob?.size || 0;
             }
             return blob;
         }
 
         async function loadCanvas(uri) {
-            const token = ++canvasReq;
+            win.clearTimeout(canvasRetry);
+            canvasRequest?.abort();
             canvasFor = uri;
             body.classList.remove('canvas');
-            el.xVid.pause();
-            el.xVid.removeAttribute('src');
-            el.xVid.load();
-            if (canvasUrl) { win.URL.revokeObjectURL(canvasUrl); canvasUrl = null; }
-            if (!canvasOn || !uri?.startsWith('spotify:track:')) return;
-            const blob = await canvasBlob(uri);
-            if (token !== canvasReq) return;
+            if (canvasUrl) {
+                el.xVid.pause();
+                el.xVid.removeAttribute('src');
+                el.xVid.load();
+                win.URL.revokeObjectURL(canvasUrl);
+                canvasUrl = null;
+            }
+            if (!uri?.startsWith('spotify:track:')) return;
+            canvasRequest = new AbortController();
+            const { signal } = canvasRequest;
+            const blob = await canvasBlob(uri, signal);
+            if (signal.aborted) return;
             if (!blob) {
                 // No answer yet: retry while this song is still showing.
-                if (!canvasCache.has(uri)) win.setTimeout(() => { if (token === canvasReq && withCanvas()) loadCanvas(uri); }, 3000);
+                if (!canvasCache.has(uri)) canvasRetry = win.setTimeout(() => loadCanvas(uri), 3000);
                 return;
             }
             canvasUrl = win.URL.createObjectURL(blob);
@@ -1574,9 +1784,14 @@ void main() {
         }
 
         // Only decode while visible.
+        function syncCanvas() {
+            const uri = canvasOn && withCanvas() && !hidden() ? currentTrackUri : null;
+            if (canvasFor !== uri) loadCanvas(uri);
+            else canvasPlay();
+        }
         function canvasPlay() {
             if (!el.xVid.getAttribute('src')) return;
-            if (withCanvas() && !hidden()) el.xVid.play().catch(() => {});
+            if (playing && withCanvas() && !hidden()) el.xVid.play().catch(() => {});
             else el.xVid.pause();
         }
         el.xVid.addEventListener('playing', () => body.classList.add('canvas'));
@@ -1587,7 +1802,7 @@ void main() {
         // Ignore results for a track that's already been skipped.
         function requestPalette(img) {
             const token = ++paletteReq;
-            getColors(img).then(p => {
+            untilAborted(getColors(img), lifetime.signal).then(p => {
                 if (token !== paletteReq || !p) return;
                 const { dom: d, acc: a } = p;
                 const root = doc.documentElement.style;
@@ -1595,7 +1810,7 @@ void main() {
                 root.setProperty('--tint', `rgba(${Math.round(d.r*.45)},${Math.round(d.g*.45)},${Math.round(d.b*.45)},.6)`);
                 // Shown until the swirl draws.
                 body.style.background = `rgb(${Math.round(d.r*.3)},${Math.round(d.g*.3)},${Math.round(d.b*.3)})`;
-            });
+            }, () => {});
         }
 
         /* Liked state */
@@ -1608,7 +1823,7 @@ void main() {
             if (!uri) return;
             const token = ++heartReq;
             let liked;
-            if (lib()?.contains) { try { liked = (await lib().contains(uri))?.[0]; } catch {} }
+            if (lib()?.contains) { try { liked = (await untilAborted(lib().contains(uri), lifetime.signal))?.[0]; } catch {} }
             if (token !== heartReq) return;
             if (liked == null) liked = uri === currentTrackUri ? !!(sp.getHeart?.()) : heartState;
             heartUri = uri;
@@ -1627,6 +1842,7 @@ void main() {
             } else {
                 sp.toggleHeart?.();
             }
+            if (cleaned || uri !== currentTrackUri) return;
             const name = uri.startsWith('spotify:episode:') ? 'Your Episodes' : 'Liked Songs';
             toast(want ? `Saved to ${name}` : `Removed from ${name}`);
             refreshHeart(uri);
@@ -1634,7 +1850,26 @@ void main() {
 
         /* Track */
 
-        let lyricReq = 0;
+        let lyricItem = null, lyricRequest = null;
+
+        async function syncLyrics() {
+            if (panel !== 'lyrics' || hidden()) {
+                lyricRequest?.abort();
+                lyricRequest = null;
+                return;
+            }
+            if (!lyricItem || lyricRequest || currentLyrics !== undefined) return;
+            lyricRequest = new AbortController();
+            const { signal } = lyricRequest;
+            const result = /^spotify:(track|local):/.test(lyricItem.uri) ? await fetchLyrics(lyricItem, signal) : null;
+            if (signal.aborted) return;
+            lyricRequest = null;
+            currentLyrics = result;
+            renderLyrics();
+            lyr.idx = -1;
+            updateLyrics(lyrPos());
+            lyricsLoop();
+        }
 
         async function awaitMeta(item) {
             if (titleOf(item)) return item;
@@ -1652,11 +1887,14 @@ void main() {
             marquee(el.ttlW, el.ttl, titleOf(item) || 'Unknown');
             marquee(el.subW, el.sub, [artistsOf(item), album].filter(Boolean).join(' — ') || '—');
             const small = imgOf(item, 'standard'), big = imgOf(item, 'xlarge');
+            if (small) {
+                expandedArt = big || small;
+                syncExpandedArt();
+            }
             if (small && el.art.dataset.src !== small) {
                 el.art.dataset.src = small;
                 el.art.src = small;
-                el.xArt.src = big || small;
-                el.xBlur.style.backgroundImage = `url('${small.replace(/'/g, "\\'")}')`;
+                el.xbg.style.setProperty('--x-cover', `url('${small.replace(/'/g, "\\'")}')`);
                 setBackground(small);
                 setSwirl(small);
                 requestPalette(small);
@@ -1668,33 +1906,30 @@ void main() {
             showMeta(item);
             refreshHeart(item.uri);
             // Only fetched while the expanded view is open.
-            loadCanvas(withCanvas() ? item.uri : null);
+            syncCanvas();
 
             // Drop lyrics that arrive after a skip.
-            const token = ++lyricReq;
+            lyricRequest?.abort();
+            lyricRequest = null;
+            lyricItem = null;
             loadOffset(item.uri);
-            currentLyrics = null;
+            currentLyrics = undefined;
             lyr.active = null;
+            lyr.els = [];
             el.lyrScroll.innerHTML = '<div class="status"><div class="spinner"></div></div>';
             lyricsLoop();
 
-            const full = await awaitMeta(item);
-            if (token !== lyricReq) return;
-            if (full !== item) { curItem = full; showMeta(full); }
-
-            // Songs only: ads and podcast episodes have no lyrics to look up.
-            const result = /^spotify:(track|local):/.test(full.uri) ? await fetchLyrics(full) : null;
-            if (token !== lyricReq) return;
-            currentLyrics = result;
-            renderLyrics();
-            lyr.idx = -1;
-            updateLyrics(lyrPos());
-            lyricsLoop();
+            const meta = await awaitMeta(item);
+            if (cleaned || curItem !== item) return;
+            if (meta !== item) { curItem = meta; showMeta(meta); }
+            lyricItem = meta;
+            syncLyrics();
         }
 
         /* Player state (driven by PlayerAPI events, no polling) */
 
         function sync(s) {
+            if (cleaned || hidden()) return;
             s = s || P?.PlayerAPI?.getState?.() || null;
             const item = s?.item || sp.data?.item;
             if (item?.uri && item.uri !== currentTrackUri) { currentTrackUri = item.uri; loadTrack(item); }
@@ -1702,6 +1937,7 @@ void main() {
             const pl = s ? !s.isPaused : !!sp.isPlaying?.();
             if (pl !== playing) {
                 playing = pl;
+                canvasPlay();
                 el.playIco.innerHTML = pl ? I_PAUSE3 : I_PLAY3;
                 el.bPlay.title = el.bPlay.ariaLabel = pl ? 'Pause' : 'Play';
             }
@@ -1739,7 +1975,7 @@ void main() {
 
         function syncProgress() {
             win.clearTimeout(tick);
-            if (dragging) return;
+            if (dragging || hidden()) return;
             const pos = curPos();
             setFill(durMs ? clamp01(pos / durMs) : 0);
             el.tEl.textContent  = fmt(pos);
@@ -1785,7 +2021,7 @@ void main() {
             let delay = null, rep = null, held = false;
             const stop = () => { win.clearTimeout(delay); win.clearInterval(rep); delay = rep = null; };
             btn.onpointerdown = e => {
-                if (e.button) return;
+                if (e.button || !e.isPrimary) return;
                 held = false;
                 btn.setPointerCapture(e.pointerId);
                 delay = win.setTimeout(() => {
@@ -1797,6 +2033,7 @@ void main() {
             };
             btn.onpointerup = () => { const was = held; stop(); if (!was) tap(); };
             btn.onpointercancel = stop;
+            btn.onlostpointercapture = stop;
             // Keyboard activation.
             btn.onclick = e => { if (e.detail === 0) tap(); };
         }
@@ -1872,7 +2109,12 @@ void main() {
         function closePops() {
             const was = body.classList.contains('ov');
             body.classList.remove('ov');
-            if (was) { lastWake = -Infinity; wake(); }
+            if (was) {
+                menuItems = [];
+                el.menu.replaceChildren();
+                lastWake = -Infinity;
+                wake();
+            }
             el.scrim.style.display = 'none';
             el.menu.style.display = 'none';
             el.volPop.classList.remove('show');
@@ -1951,7 +2193,7 @@ void main() {
             clearCustomSleep();
             sleepAt = Date.now() + min * 60000;
             // The main window's timer, not the player window's, so closing the player doesn't cancel it.
-            sleepTimeout = setTimeout(() => { sleepAt = 0; Spicetify.Player.pause(); }, min * 60000);
+            sleepTimeout = setTimeout(finishCustomSleep, min * 60000);
             toast(`Sleep timer: ${hm(min)}`);
         }
         function openSleep() {
@@ -1977,6 +2219,7 @@ void main() {
         async function openMenu() {
             const item = curItem;
             await refreshHeart(currentTrackUri);
+            if (cleaned || item !== curItem) return;
             const liked = heartUri === currentTrackUri && heartState;
             const [, type, id] = String(currentTrackUri || '').split(':');
             const lib = type === 'episode' ? 'Your Episodes' : 'Liked Songs';
@@ -2000,14 +2243,16 @@ void main() {
         el.bDots.onclick = openMenu;
 
         async function openPlaylists() {
+            const uri = currentTrackUri;
             let lists = [];
             try {
-                const root = await P.RootlistAPI.getContents();
+                const root = await untilAborted(P.RootlistAPI.getContents(), lifetime.signal);
+                if (cleaned) return;
                 const walk = n => { for (const x of n.items || []) x.type === 'folder' ? walk(x) : lists.push(x); };
                 walk(root);
             } catch {}
             lists = lists.filter(l => l.type === 'playlist' && l.canAdd !== false);
-            const uri = currentTrackUri;
+            if (cleaned || currentTrackUri !== uri) return;
             renderMenu([
                 { t: '‹ Back', sub: true, f: openMenu },
                 '-',
@@ -2026,11 +2271,21 @@ void main() {
         /* Up Next */
 
         let qItems = { q: [], n: [] };
+        let queuePending = false, queueRefreshNeeded = false;
 
         async function renderQueue() {
+            if (hidden()) return;
+            if (queuePending) {
+                queueRefreshNeeded = true;
+                return;
+            }
+            queuePending = true;
+            queueRefreshNeeded = false;
             let q = null;
-            try { q = await P.PlayerAPI.getQueue(); } catch {}
-            if (panel !== 'queue') return;
+            const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(10000)]);
+            try { q = await untilAborted(P.PlayerAPI.getQueue(), signal); } catch {}
+            queuePending = false;
+            if (cleaned || panel !== 'queue' || hidden()) return;
             const queued = (q?.queued || []).slice(0, 50);
             const next   = (q?.nextUp || []).slice(0, 50);
             qItems = { q: queued, n: next };
@@ -2042,6 +2297,7 @@ void main() {
                 (queued.length ? `<div class="qs">Queue</div>${queued.map((t, i) => row(t, i, 'q')).join('')}` : '') +
                 (next.length ? `<div class="qs">Up Next</div>${next.map((t, i) => row(t, i, 'n')).join('')}` : '') ||
                 '<div class="status"><div class="msg">Nothing up next</div></div>';
+            if (queueRefreshNeeded) renderQueue();
         }
         el.qList.onclick = e => {
             const r = e.target.closest('.qi');
@@ -2144,7 +2400,18 @@ void main() {
             const line = e.target.closest('.lyric');
             if (currentLyrics?.synced && line?.dataset.t != null) sp.seek(Math.max(0, parseInt(line.dataset.t) + lyrOffset));
         };
-        const onVis = () => { lyricsLoop(); swirlLoop(); canvasPlay(); };
+        const onVis = () => {
+            if (hidden()) win.clearTimeout(tick);
+            else {
+                sync();
+                if (!volDrag) showVol(Math.round((sp.getVolume() || 0) * 100));
+                if (panel === 'queue') renderQueue();
+            }
+            syncLyrics();
+            lyricsLoop();
+            swirlLoop();
+            syncCanvas();
+        };
         visDoc.addEventListener('visibilitychange', onVis);
 
         /* Settings */
@@ -2152,6 +2419,8 @@ void main() {
         el.sDone.onclick = () => { panel = null; layout(); };
 
         el.sizeReset.onclick = () => {
+            win.clearTimeout(saveTimer);
+            saveTimer = null;
             for (const k of Object.keys(SZ)) SZ[k] = { ...SZ_DEFAULT[k] };
             localStorage.removeItem('wp7-size');
             resize(SZ[view]);
@@ -2168,8 +2437,50 @@ void main() {
         });
         el.swSlider.oninput = e => {
             swirlSpeed = parseFloat(e.target.value);
+            swirlLoop();
             el.swVal.textContent = swirlSpeed === 0 ? 'Still' : `${swirlSpeed}×`;
             localStorage.setItem('wp7-swirl', swirlSpeed);
+        };
+
+        const clock = full ? doc.createElement('time') : null;
+        const clockFormat = full && new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+        let clockTimer;
+        function refreshClock() {
+            if (!clock) return;
+            win.clearTimeout(clockTimer);
+            clock.hidden = !showClock;
+            if (!showClock || hidden()) return;
+            const now = new Date();
+            clock.replaceChildren(...clockFormat.formatToParts(now).map(({ type, value }) => {
+                if (type !== 'dayPeriod' && type !== 'minute') return value;
+                const part = doc.createElement(type === 'minute' ? 'span' : 'small');
+                part.textContent = value;
+                return part;
+            }));
+            clockTimer = win.setTimeout(refreshClock, 60000 - now.getTime() % 60000);
+        }
+        el.clockPosition.value = clockPosition;
+        el.clockPosition.onchange = () => {
+            clockPosition = el.clockPosition.value;
+            localStorage.setItem('wp7-clock-position', clockPosition);
+            clock?.classList.toggle('corner', clockPosition === 'top-right');
+        };
+        if (clock) {
+            clock.id = 'fullClock';
+            clock.classList.toggle('corner', clockPosition === 'top-right');
+            el.top.before(clock);
+            refreshClock();
+            window.addEventListener('focus', refreshClock);
+            win.addEventListener('focus', refreshClock);
+            visDoc.addEventListener('visibilitychange', refreshClock);
+        }
+        el.togClock.onclick = () => {
+            showClock = !showClock;
+            localStorage.setItem('wp7-full-clock', showClock);
+            el.togClock.classList.toggle('on', showClock);
+            el.togClock.setAttribute('aria-checked', String(showClock));
+            el.clockPosition.disabled = !showClock;
+            refreshClock();
         };
 
         el.togLo.onclick = () => {
@@ -2183,7 +2494,7 @@ void main() {
             canvasOn = !canvasOn;
             el.togCanvas.classList.toggle('on', canvasOn);
             localStorage.setItem('wp7-canvas', canvasOn);
-            loadCanvas(canvasOn && withCanvas() ? currentTrackUri : null);
+            syncCanvas();
         };
 
         el.togCenter.onclick = () => {
@@ -2249,7 +2560,8 @@ void main() {
             body.classList.remove('idle');
             win.clearTimeout(idleTimer);
             // Up Next and Settings never hide.
-            const key = view === 'panel' ? (panel === 'lyrics' ? 'lyrics' : null) : view;
+            if (panel === 'queue' || panel === 'settings') return;
+            const key = panel === 'lyrics' ? 'lyrics' : view;
             if (key && (full || autoHide[key]) && !body.classList.contains('ov')) {
                 idleTimer = win.setTimeout(() => { remeasure(); body.classList.add('idle'); }, 3200);
             }
@@ -2276,7 +2588,8 @@ void main() {
         el.bList.onclick = () => togglePanel('queue');
 
         doc.addEventListener('keydown', e => {
-            if (e.target?.tagName === 'INPUT') return;
+            if (e.target?.tagName === 'INPUT' || e.target === el.clockPosition) return;
+            if (e.target === el.togClock && e.key === ' ') return;
             switch (e.key) {
                 case ' ': e.preventDefault(); sp.togglePlay(); break;
                 case 'ArrowRight': if (durMs) sp.seek(Math.min(durMs, curPos() + 5000)); break;
@@ -2284,7 +2597,7 @@ void main() {
                 case 'ArrowUp':   e.preventDefault(); commitVol(Math.min(100, Math.round((sp.getVolume() || 0) * 100) + 5)); break;
                 case 'ArrowDown': e.preventDefault(); commitVol(Math.max(0, Math.round((sp.getVolume() || 0) * 100) - 5)); break;
                 case 'l': case 'L': togglePanel('lyrics'); break;
-                case 'q': case 'Q': if (!full) togglePanel('queue'); break;
+                case 'q': case 'Q': if (!full || !lyricsOnly) togglePanel('queue'); break;
                 case '[': if (panel === 'lyrics') nudge(-250); break;
                 case ']': if (panel === 'lyrics') nudge(250); break;
                 case 'Escape':
@@ -2298,27 +2611,29 @@ void main() {
         // After a resize settles.
         let resizePending = false;
         win.addEventListener('resize', () => {
+            if (cleaned) return;
+            if (requestedSize) {
+                if (win.innerWidth === requestedSize.w && win.innerHeight === requestedSize.h) {
+                    requestedSize = null;
+                    win.clearTimeout(resizeTimer);
+                    keepOnScreen();
+                }
+            } else if (!full && view) {
+                const min = SZ_MIN[view];
+                const w = Math.max(min.w, win.innerWidth), h = Math.max(min.h, win.innerHeight);
+                if (w !== SZ[view].w || h !== SZ[view].h) {
+                    // Capture the dimensions before a view switch. Only the storage write is debounced.
+                    SZ[view] = { w, h };
+                    win.clearTimeout(saveTimer);
+                    saveTimer = win.setTimeout(saveSizes, 400);
+                }
+            }
             if (resizePending) return;
             resizePending = true;
             win.requestAnimationFrame(() => {
                 resizePending = false;
-                // A drag-resize fires a stream of these; remember the size only after a stream,
-                // well clear of our own resizes. A lone one is Chrome snapping the window back to an
-                // old size (about 4s after opening), so undo it.
-                const now = win.performance.now();
-                if (view && !full && now > sizingUntil && now - openedAt > 2500) {
-                    burst++;
-                    win.clearTimeout(saveTimer);
-                    saveTimer = win.setTimeout(() => {
-                        if (burst >= 3) {
-                            const min = SZ_MIN[view];
-                            SZ[view] = { w: Math.max(min.w, win.innerWidth), h: Math.max(min.h, win.innerHeight) };
-                            localStorage.setItem('wp7-size', JSON.stringify(SZ));
-                        } else if (win.innerWidth !== SZ[view].w || win.innerHeight !== SZ[view].h) resize(SZ[view]);
-                        burst = 0;
-                    }, 400);
-                }
                 sizeSwirl();
+                swirlLoop();
                 remeasure();
                 closePops();
                 // Re-centre the active line.
@@ -2332,19 +2647,29 @@ void main() {
         const vev = P?.PlaybackAPI?.getEvents?.();
         const onUpdate = e => sync(e?.data);
         const onQueue  = () => { if (panel === 'queue') renderQueue(); };
-        const onVolume = e => { if (!volDrag) showVol(Math.round((e?.data?.volume ?? sp.getVolume() ?? 0) * 100)); };
+        const onVolume = e => { if (!volDrag && !hidden()) showVol(Math.round((e?.data?.volume ?? sp.getVolume() ?? 0) * 100)); };
         const onLib    = () => refreshHeart(currentTrackUri);
         try { pev?.addListener?.('update', onUpdate); pev?.addListener?.('queue_update', onQueue); } catch {}
         try { vev?.addListener?.('volume', onVolume); } catch {}
         // Fallback poll for clients without PlayerAPI events.
-        const poll = pev?.addListener ? null : win.setInterval(() => { sync(); if (!volDrag) showVol(Math.round((sp.getVolume() || 0) * 100)); }, 500);
+        const poll = pev?.addListener ? null : win.setInterval(() => {
+            if (hidden()) return;
+            sync();
+            if (!volDrag) showVol(Math.round((sp.getVolume() || 0) * 100));
+        }, 500);
         // Likes made elsewhere (two API shapes exist).
         let unsubLib = null;
         try {
             const ev = lib()?.getEvents?.();
             if (ev?.addListener) {
-                ev.addListener(onLib);
-                unsubLib = () => { try { ev.removeListener(onLib); } catch {} };
+                const args = ev.addListener.length >= 2 ? ['update', onLib] : [onLib];
+                const unsubscribe = ev.addListener(...args);
+                unsubLib = () => {
+                    try {
+                        if (typeof unsubscribe === 'function') unsubscribe();
+                        else ev.removeListener?.(...args);
+                    } catch {}
+                };
             } else if (ev?.subscribe) {
                 const h = ev.subscribe(onLib);
                 unsubLib = () => {
@@ -2360,10 +2685,21 @@ void main() {
         const tagTimer = scrollFixRuns() ? (tagScanned(), setInterval(tagScanned, 3000)) : null;
 
         // Unsubscribe from Spotify on close, or old windows stay in memory.
-        let cleaned = false;
         const cleanup = () => {
             if (cleaned) return;
             cleaned = true;
+            lifetime.abort();
+            cssGuard.disconnect();
+            lyricRequest?.abort();
+            ++paletteReq;
+            ++swirlReq;
+            ++heartReq;
+            if (clock) {
+                win.clearTimeout(clockTimer);
+                window.removeEventListener('focus', refreshClock);
+                win.removeEventListener('focus', refreshClock);
+                visDoc.removeEventListener('visibilitychange', refreshClock);
+            }
             visDoc.removeEventListener('visibilitychange', onVis);
             try { pev?.removeListener?.('update', onUpdate); pev?.removeListener?.('queue_update', onQueue); } catch {}
             try { vev?.removeListener?.('volume', onVolume); } catch {}
@@ -2374,19 +2710,18 @@ void main() {
             if (swirlRaf !== null) win.cancelAnimationFrame(swirlRaf);
             try { gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
             if (raf !== null) win.cancelAnimationFrame(raf);
-            win.clearTimeout(sizeTimer);
-            el.xVid.pause();
-            el.xVid.removeAttribute('src');
-            if (canvasUrl) win.URL.revokeObjectURL(canvasUrl);
+            win.clearTimeout(resizeTimer);
+            if (saveTimer !== null) saveSizes();
+            loadCanvas(null);
+            canvasCache.clear();
+            canvasBytes = 0;
             if (full) return;
             try { localStorage.setItem('wp7-pos', JSON.stringify({ x: win.screenX, y: win.screenY })); } catch {}
             if (pipWindow === win) pipWindow = null;
         };
-        win.addEventListener('pagehide', cleanup);
+        win.addEventListener('pagehide', cleanup, { once: true });
         if (full) {
             el.artBox.appendChild(el.xVid);
-            el.bPrev.before(el.qShuf);
-            el.bNext.after(el.qRep);
             el.bottom.appendChild(el.volPop);
             el.meta.appendChild(el.bDots);
             el.offRow.appendChild(el.lyrOff);
@@ -2394,18 +2729,15 @@ void main() {
             fc.id = 'fc';
             fc.className = 'chrome';
             fc.innerHTML = `<button class="cb" id="bSet" title="Settings" aria-label="Settings">${I_SET}</button>`;
-            fc.prepend(el.bLyr);
+            fc.prepend(el.bLyr, el.bList);
             body.appendChild(fc);
             fc.lastChild.onclick = () => togglePanel('settings');
         }
 
         showVol(Math.round((sp.getVolume() || 0) * 100));
-        initSwirl();
         layout();
         sync();
 
-        // requestWindow sometimes opens slightly too big.
-        win.setTimeout(() => resize(SZ[view]), 150);
         return cleanup;
     }
 
@@ -2417,7 +2749,6 @@ void main() {
         if (fullFrame) return;
         reopenPip = !!(pipWindow && !pipWindow.closed);
         if (reopenPip) { pipWindow.close(); pipWindow = null; }
-        currentTrackUri = null;
         fullFrame = document.createElement('iframe');
         fullFrame.allow = 'fullscreen';
         fullFrame.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:2147483647;background:#141417';
@@ -2431,6 +2762,7 @@ void main() {
         const frame = fullFrame;
         fullFrame = null;
         fullCleanup?.();
+        fullCleanup = null;
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         frame.remove();
         if (reopenPip) { reopenPip = false; openPip(); }
@@ -2442,99 +2774,93 @@ void main() {
     const NI = {
         design: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 14h16"/>',
         swirl:  '<path d="M12 4a8 8 0 1 1-7.6 5.5"/><path d="M12 8a4 4 0 1 1-3.9 3.1"/>',
-        canvas: '<rect x="6" y="3.5" width="12" height="17" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
         list:   '<path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/>',
-        bolt:   '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
-        moon:   '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
-        heart:  '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
         full:   '<path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/>',
     };
-    const I_CHEV = '<svg class="wpnChev" viewBox="0 0 24 24"><path d="M9.3 5.3 16 12l-6.7 6.7-1.4-1.4L13.2 12 7.9 6.7z"/></svg>';
+    const I_CHEV = '<svg class="wpnChev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 5.3 16 12l-6.7 6.7-1.4-1.4L13.2 12 7.9 6.7z"/></svg>';
 
     const WPN_CSS = `
-#wpnOverlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;
-    background:rgba(0,0,0,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    opacity:0;transition:opacity .22s ease;
+#wpnOverlay{
+    --wpn-accent:#c8f2da;--wpn-muted:#b8c0ba;--wpn-border:#323733;
+    --wpn-pad:clamp(14px,4vw,26px);--wpn-inset:clamp(10px,2.5vw,24px);
+    position:fixed;inset:0;margin:auto;padding:0;
+    width:min(510px,calc(100% - 2 * var(--wpn-inset)));max-width:none;
+    max-height:calc(100dvh - 2 * var(--wpn-inset));overflow:hidden;
+    border:1px solid var(--wpn-border);border-radius:16px;
+    background:#171a18;color:#f3f5f3;text-align:left;color-scheme:dark;
+    box-shadow:0 16px 48px rgba(0,0,0,.42);
 }
-/* Themes often set a font on every element, so set ours on every element too. */
-#wpnOverlay,#wpnOverlay *{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif !important;}
-#wpnOverlay .wpnHint{font-family:ui-monospace,Consolas,monospace !important;}
-#wpnOverlay.in{opacity:1;}
-#wpnCard{position:relative;width:min(440px,calc(100vw - 48px));max-height:calc(100vh - 80px);
-    display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#34494a;color:#fff;text-align:left;
-    box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 0 .5px rgba(255,255,255,.14);
-    transform:scale(.96) translateY(10px);transition:transform .28s cubic-bezier(.2,.9,.3,1);}
-#wpnOverlay.in #wpnCard{transform:none;}
+#wpnOverlay[open],#wpnCard{display:flex;flex-direction:column;}
+#wpnCard{min-height:0;min-width:0;}
+#wpnOverlay::backdrop{background:rgba(0,0,0,.72);}
+#wpnOverlay,#wpnOverlay *{
+    box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif !important;
+}
+#wpnOverlay :focus-visible{outline:2px solid var(--wpn-accent);outline-offset:3px;}
+#wpnOverlay .wpnScroll:focus-visible{outline-offset:-3px;}
+.wpnScroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    scrollbar-color:#69716b transparent;}
 
-/* Header */
-/* Background: soft sage and sea-green shapes drifting behind the whole card,
-   darkened further down so the text stays readable. */
-.wpnBg{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
-.wpnBg::after{content:'';position:absolute;inset:0;
-    background:linear-gradient(180deg,rgba(14,22,22,0) 0%,rgba(14,22,22,.3) 35%,rgba(14,22,22,.5) 100%);}
-.wpnBlob{position:absolute;border-radius:50%;filter:blur(40px);animation:ease-in-out infinite alternate;}
-.wpnBlob.a{width:300px;height:260px;left:-80px;top:-70px;background:#7fa496;animation-name:wpnA;animation-duration:3s;}
-.wpnBlob.b{width:280px;height:260px;left:160px;top:-110px;background:#4f8288;animation-name:wpnB;animation-duration:3.7s;}
-.wpnBlob.c{width:260px;height:240px;right:-80px;top:180px;background:#9aab9b;opacity:.8;animation-name:wpnC;animation-duration:4.3s;}
-.wpnBlob.d{width:240px;height:220px;left:-40px;top:300px;background:#a49c86;opacity:.6;animation-name:wpnD;animation-duration:3.3s;}
-.wpnBlob.e{width:280px;height:240px;left:120px;bottom:-90px;background:#5f8f86;opacity:.8;animation-name:wpnB;animation-duration:4s;animation-delay:-1.7s;}
-.wpnHero,.wpnBody,.wpnFoot{position:relative;}
-.wpnHero{flex:none;padding:26px 26px 22px;}
-@keyframes wpnA{to{transform:translate3d(110px,40px,0) scale(1.25);}}
-@keyframes wpnB{to{transform:translate3d(-90px,70px,0) scale(.85);}}
-@keyframes wpnC{to{transform:translate3d(-120px,-30px,0) scale(1.2);}}
-@keyframes wpnD{to{transform:translate3d(90px,-50px,0) scale(1.3);}}
-.wpnHeroIn{position:relative;}
-.wpnKicker{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8);}
-.wpnBig{display:flex;align-items:baseline;gap:12px;margin-top:6px;}
-.wpnVer{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.04em;}
-.wpnName{font-size:20px;font-weight:700;letter-spacing:-.01em;}
-.wpnSub{font-size:12.5px;color:rgba(255,255,255,.65);margin-top:6px;}
-.wpnX{position:absolute;top:14px;right:14px;z-index:2;width:28px;height:28px;border:0;padding:0;border-radius:50%;
-    background:rgba(0,0,0,.25);color:rgba(255,255,255,.8);cursor:pointer;display:flex;align-items:center;justify-content:center;
-    transition:background .15s,color .15s;}
-.wpnX:hover{background:rgba(0,0,0,.45);color:#fff;}
-.wpnX svg{width:15px;height:15px;fill:currentColor;}
+.wpnHero{position:relative;padding:22px var(--wpn-pad) 16px;}
+.wpnBrand{display:flex;align-items:center;gap:10px;padding-right:42px;}
+.wpnMark{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #3a4940;
+    border-radius:9px;background:#24322a;color:var(--wpn-accent);}
+.wpnMark svg{display:block;width:18px;height:15px;}
+.wpnName{display:block;font-size:13px;font-weight:650;line-height:1.25;}
+.wpnVersion{display:block;margin-top:2px;color:var(--wpn-muted);font-size:11.5px;line-height:1.25;}
+.wpnTitle{margin:17px 0 5px;font-size:clamp(24px,5vw,31px);font-weight:700;line-height:1.14;
+    letter-spacing:-.035em;color:inherit;}
+.wpnSub,.wpnLead{margin:0;color:var(--wpn-muted);font-size:13px;line-height:1.45;}
+.wpnX{position:absolute;top:22px;right:var(--wpn-pad);display:grid;place-items:center;
+    width:34px;height:34px;padding:0;border:1px solid transparent;border-radius:8px;
+    background:transparent;color:var(--wpn-muted);cursor:pointer;}
+.wpnX:hover{background:#252a26;border-color:var(--wpn-border);color:#fff;}
+.wpnX svg{width:16px;height:16px;fill:currentColor;}
 
-/* Body */
-.wpnBody{flex:1;min-height:0;overflow-y:auto;padding:4px 22px 6px;scrollbar-width:none;}
-.wpnBody::-webkit-scrollbar{display:none;}
-.wpnLead{font-size:13px;line-height:1.55;color:rgba(255,255,255,.72);margin:0 4px 12px;}
-.wpnSum{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
-.wpnSum li{display:flex;align-items:center;gap:13px;padding:9px 4px;}
-.wpnTile{width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;
-    box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 0 0 .5px rgba(255,255,255,.25);}
-.wpnTile svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
-.wpnT{font-size:13.5px;font-weight:700;}
-.wpnD{font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.62);margin-top:1px;}
+.wpnBody{padding:0 var(--wpn-pad) 7px;}
+.wpnLead{margin-bottom:14px;}
+.wpnSum{margin:0;padding:0;list-style:none;border:1px solid var(--wpn-border);
+    border-radius:10px;background:#1e221f;}
+.wpnSum li{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:11px;
+    padding:10px 12px;}
+.wpnSum li+li{border-top:1px solid var(--wpn-border);}
+.wpnTile{display:block;width:17px;height:17px;margin-top:2px;color:#a7baad;
+    fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.wpnT{display:block;font-size:13.5px;font-weight:650;line-height:1.35;}
+.wpnD{margin:2px 0 0;color:var(--wpn-muted);font-size:13px;line-height:1.4;}
 
-/* Full changelog */
-.wpnDrop{margin:10px 4px 0;border-top:.5px solid rgba(255,255,255,.1);}
-.wpnDrop summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:12px 0;
-    font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7);transition:color .15s;}
+.wpnDrop{margin-top:6px;}
+.wpnDrop summary{display:flex;align-items:center;gap:8px;min-height:38px;padding:5px 2px;
+    list-style:none;border-radius:4px;cursor:pointer;color:var(--wpn-muted);font-size:12.5px;font-weight:650;}
 .wpnDrop summary::-webkit-details-marker{display:none;}
-.wpnDrop summary:hover,.wpnDrop[open] summary{color:#fff;}
-.wpnChev{width:12px;height:12px;fill:currentColor;transition:transform .2s cubic-bezier(.2,.9,.3,1);}
+.wpnDrop summary:hover,.wpnDrop[open] summary{color:#f3f5f3;}
+.wpnChev{width:12px;height:12px;fill:currentColor;}
 .wpnDrop[open] .wpnChev{transform:rotate(90deg);}
-.wpnRel{padding:0 0 14px;}
-.wpnRelHead{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px;}
-.wpnRelV{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;color:#16201f;
-    background:linear-gradient(90deg,#a8c3b6,#7fb0b2);}
-.wpnDate{font-size:11px;color:rgba(255,255,255,.4);margin-left:auto;}
+.wpnRel{padding:12px 0 14px;border-top:1px solid var(--wpn-border);}
+.wpnRelHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px;}
+.wpnRelV{font-size:13px;font-weight:700;}
+.wpnDate{font-size:12px;color:var(--wpn-muted);}
 .wpnGrp{margin-top:10px;}
-.wpnK{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);}
+.wpnK{font-size:12px;font-weight:650;}
 .wpnGrp ul{margin:4px 0 0;padding:0 0 0 16px;}
-.wpnGrp li{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.8);margin:2px 0;}
+.wpnGrp li{margin:2px 0;font-size:13px;line-height:1.45;color:var(--wpn-muted);}
 
-/* Footer */
-.wpnFoot{flex:none;display:flex;align-items:center;gap:12px;padding:12px 22px 20px;}
-.wpnHint{font-size:11.5px;color:rgba(255,255,255,.4);font-family:ui-monospace,Consolas,monospace;}
-.wpnOk{flex:1;cursor:pointer;padding:11px 18px;border:0;border-radius:12px;color:#fff;font-size:13.5px;font-weight:700;
-    font-family:inherit;background:linear-gradient(90deg,#6f9a8c,#4f8288 55%,#7f9c96);
-    box-shadow:0 8px 22px rgba(79,130,136,.35);transition:transform .12s,filter .15s;}
-.wpnOk:hover{filter:brightness(1.1);}
-.wpnOk:active{transform:scale(.98);}
-@media (prefers-reduced-motion:reduce){#wpnOverlay,#wpnCard,.wpnChev{transition:none}.wpnBlob{animation:none}}`;
+.wpnFoot{display:flex;flex:none;align-items:center;gap:12px;padding:11px var(--wpn-pad);
+    border-top:1px solid var(--wpn-border);background:#1a1d1b;}
+.wpnHint{font-size:12px;color:var(--wpn-muted);}
+.wpnOk{margin-left:auto;min-width:96px;min-height:38px;padding:8px 18px;
+    border:1px solid transparent;border-radius:8px;background:var(--wpn-accent);color:#14241a;
+    cursor:pointer;font-size:13px;font-weight:700;line-height:1.2;}
+.wpnOk:hover{background:#d4f7e2;}
+.wpnOk:active{background:#b6e3c8;}
+@media(max-width:420px),(max-height:480px){
+    .wpnHero{padding-top:16px;padding-bottom:12px;}
+    .wpnTitle{margin-top:13px;}
+    .wpnX{top:16px;}
+    .wpnSum li{padding:8px 10px;}
+    .wpnFoot{padding-block:9px;}
+}`;
 
     // fresh = first install.
     function showWhatsNew(fresh, from) {
@@ -2547,61 +2873,60 @@ void main() {
         }
 
         const top = CHANGELOG[0];
-        const sub = fresh ? 'Thanks for installing' : `${from ? `Updated from ${from}` : 'Updated'} · ${top.date}`;
-        const tile = s => `<li><span class="wpnTile" style="background:linear-gradient(135deg,${s.c[0]},${s.c[1]})">
-            <svg viewBox="0 0 24 24">${NI[s.i]}</svg></span><div><div class="wpnT">${s.t}</div><div class="wpnD">${s.d}</div></div></li>`;
+        const sub = fresh ? 'Thanks for installing' : `${from ? `Updated from ${esc(from)} · ` : ''}${top.date}`;
+        const tile = s => `<li>
+            <svg class="wpnTile" viewBox="0 0 24 24" aria-hidden="true">${NI[s.i]}</svg>
+            <div><strong class="wpnT">${s.t}</strong><p class="wpnD">${s.d}</p></div>
+        </li>`;
         const group = n => `<div class="wpnGrp"><div class="wpnK">${n.k}</div>
             <ul>${[].concat(n.v).map(x => `<li>${x}</li>`).join('')}</ul></div>`;
         const release = e => `<div class="wpnRel"><div class="wpnRelHead"><span class="wpnRelV">${e.v}</span>
             <span class="wpnDate">${e.date}</span></div>${e.notes.map(group).join('')}</div>`;
 
-        const ov = document.createElement('div');
+        const ov = document.createElement('dialog');
         ov.id = 'wpnOverlay';
-        ov.setAttribute('role', 'dialog');
-        ov.setAttribute('aria-modal', 'true');
         ov.setAttribute('aria-label', fresh ? 'Welcome to Wave Player' : 'What’s new in Wave Player');
         ov.innerHTML = `
           <div id="wpnCard">
-            <div class="wpnBg"><span class="wpnBlob a"></span><span class="wpnBlob b"></span><span class="wpnBlob c"></span><span class="wpnBlob d"></span><span class="wpnBlob e"></span></div>
-            <button class="wpnX" id="wpnX" aria-label="Close">${I_CLOSE}</button>
-            <div class="wpnHero">
-              <div class="wpnHeroIn">
-                <div class="wpnKicker">${fresh ? 'Welcome to' : 'What’s new in'}</div>
-                <div class="wpnBig"><span class="wpnVer">${VERSION}</span><span class="wpnName">Wave Player</span></div>
-                <div class="wpnSub">${sub}</div>
+            <div class="wpnScroll" tabindex="0" aria-label="Release notes" role="region">
+              <header class="wpnHero">
+                <div class="wpnBrand">
+                  <span class="wpnMark">${I_WAVE_MARK}</span>
+                  <div>
+                    <span class="wpnName">Wave Player</span>
+                    <span class="wpnVersion">${fresh ? VERSION : `What’s new · ${VERSION}`}</span>
+                  </div>
+                </div>
+                <button class="wpnX" id="wpnX" type="button" aria-label="Close">${I_CLOSE}</button>
+                <h1 class="wpnTitle">${fresh ? 'Welcome to Wave Player' : top.headline}</h1>
+                <p class="wpnSub">${sub}</p>
+              </header>
+              <div class="wpnBody">
+                ${fresh ? '<p class="wpnLead">Open it from the miniplayer button in Spotify’s player bar, or the Wave icon in the top bar.</p>' : ''}
+                <ul class="wpnSum">${(top.summary || []).map(tile).join('')}</ul>
+                <details class="wpnDrop">
+                  <summary>${I_CHEV}<span>Full changelog</span></summary>
+                  ${CHANGELOG.map(release).join('')}
+                </details>
               </div>
             </div>
-            <div class="wpnBody">
-              ${fresh ? '<p class="wpnLead">Open it from the miniplayer button in Spotify’s player bar, or the Wave icon in the top bar.</p>' : ''}
-              <ul class="wpnSum">${(top.summary || []).map(tile).join('')}</ul>
-              <details class="wpnDrop">
-                <summary>${I_CHEV}<span>Full changelog</span></summary>
-                ${CHANGELOG.map(release).join('')}
-              </details>
-            </div>
-            <div class="wpnFoot">
+            <footer class="wpnFoot">
               ${fresh ? '<span class="wpnHint">Ctrl + Shift + M</span>' : ''}
-              <button class="wpnOk" id="wpnOk">Let’s go</button>
-            </div>
+              <button class="wpnOk" id="wpnOk" type="button" autofocus>${fresh ? 'Let’s go' : 'Got it'}</button>
+            </footer>
           </div>`;
 
-        // Listen on the document: Spotify keeps taking focus.
-        const close = () => {
-            ov.classList.remove('in');
-            document.removeEventListener('keydown', onKey, true);
-            setTimeout(() => ov.remove(), 260);
-        };
-        const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+        const close = () => ov.close();
+        ov.addEventListener('close', () => ov.remove(), { once: true });
         ov.addEventListener('click', e => { if (e.target === ov) close(); });
-        document.addEventListener('keydown', onKey, true);
-        document.body.appendChild(ov);
+        // Keep Spotify shortcuts, such as Space to play, out of the dialog.
+        for (const event of ['keydown', 'keyup']) {
+            ov.addEventListener(event, e => e.stopPropagation());
+        }
         ov.querySelector('#wpnX').onclick = close;
         ov.querySelector('#wpnOk').onclick = close;
-        // Two frames so the fade-in has a start.
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            ov.classList.add('in');
-            ov.querySelector('#wpnOk').focus();
-        }));
+        document.body.appendChild(ov);
+        ov.showModal();
     }
 
     // Open from the console to preview.
@@ -2649,12 +2974,10 @@ void main() {
 
     // Other ways in: top-bar button and Ctrl+Shift+M.
     try {
-        // Size and colour the icon inline.
-        const icon = I_PLAYER.replace('<svg ', '<svg width="16" height="16" fill="currentColor" ');
-        const tb = new Spicetify.Topbar.Button('Wave Player', icon, openPip, false);
+        const tb = new Spicetify.Topbar.Button('Wave Player', I_WAVE_MARK, openPip, false);
         // Spicetify's Topbar can't mount on Spotify 1.3, so place the button ourselves.
         setInterval(() => {
-            if (tb.element.isConnected) return;
+            if (document.hidden || tb.element.isConnected) return;
             const group = document.querySelector('[data-testid="user-widget-link"]')?.previousElementSibling;
             const ref = group?.querySelector('button');
             if (!ref) return;
